@@ -2,6 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { preloadImage } from "@/components/ui/SkeletonImage";
+
+export interface BlogPrefetchTarget {
+  href: string;
+  image?: string;
+}
 
 const APP_ROUTES = [
   "/",
@@ -13,19 +19,29 @@ const APP_ROUTES = [
 ];
 
 /**
- * Prefetches all portfolio routes in the background after initial idle.
- * In production, uses Next.js router.prefetch(); in dev mode (where router.prefetch
- * is a no-op), warms Turbopack compilation via low-priority background fetch.
+ * Prefetches all core routes AND every blog article route + cover image after initial idle
+ * so opening any page or blog post responds immediately from Next.js cache.
  */
-export const RoutePrefetcher: React.FC = () => {
+export const RoutePrefetcher: React.FC<{
+  blogTargets?: BlogPrefetchTarget[];
+}> = ({ blogTargets = [] }) => {
   const router = useRouter();
   const pathname = usePathname();
   const warmedRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     warmedRef.current.add(pathname);
-    const targets = APP_ROUTES.filter((route) => !warmedRef.current.has(route));
-    if (targets.length === 0) return;
+
+    const allRoutes = [
+      ...APP_ROUTES,
+      ...blogTargets.map((b) => b.href),
+    ];
+    const targets = allRoutes.filter((route) => !warmedRef.current.has(route));
+    const imagesToPreload = blogTargets
+      .map((b) => b.image)
+      .filter((img): img is string => Boolean(img));
+
+    if (targets.length === 0 && imagesToPreload.length === 0) return;
 
     const controller = new AbortController();
     const timers: number[] = [];
@@ -42,7 +58,14 @@ export const RoutePrefetcher: React.FC = () => {
               signal: controller.signal,
             }).catch(() => {});
           }
-        }, index * 180);
+        }, index * 55);
+        timers.push(id);
+      });
+
+      imagesToPreload.forEach((src, index) => {
+        const id = window.setTimeout(() => {
+          preloadImage(src);
+        }, targets.length * 40 + index * 45);
         timers.push(id);
       });
     };
@@ -53,7 +76,7 @@ export const RoutePrefetcher: React.FC = () => {
     };
 
     if (typeof win.requestIdleCallback === "function") {
-      const idleId = win.requestIdleCallback(runPrefetch, { timeout: 1000 });
+      const idleId = win.requestIdleCallback(runPrefetch, { timeout: 600 });
       return () => {
         controller.abort();
         timers.forEach((t) => window.clearTimeout(t));
@@ -61,13 +84,13 @@ export const RoutePrefetcher: React.FC = () => {
       };
     }
 
-    const timerId = window.setTimeout(runPrefetch, 250);
+    const timerId = window.setTimeout(runPrefetch, 150);
     return () => {
       controller.abort();
       timers.forEach((t) => window.clearTimeout(t));
       window.clearTimeout(timerId);
     };
-  }, [pathname, router]);
+  }, [pathname, router, blogTargets]);
 
   return null;
 };

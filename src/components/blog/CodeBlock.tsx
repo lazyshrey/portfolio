@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { memo, useMemo, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import Prism from "prismjs";
@@ -25,30 +25,32 @@ const LANG_ALIASES: Record<string, string> = {
   shell: "bash",
 };
 
-function highlightCode(code: string, language: string) {
+function highlightToHtml(code: string, language: string): string | null {
   const raw = language.toLowerCase().trim();
   const resolved = LANG_ALIASES[raw] || raw;
   const grammar = Prism.languages[resolved] || Prism.languages.markup;
 
   try {
-    const html = Prism.highlight(
+    return Prism.highlight(
       code,
       grammar || Prism.languages.javascript,
       resolved || "javascript"
     );
-    return <span dangerouslySetInnerHTML={{ __html: html }} />;
-  } catch (err) {
-    console.error("Prism highlight failed", err);
-    return code;
+  } catch {
+    return null;
   }
 }
 
 export const CodeBlock: React.FC<{
   code: string;
   language: string;
-  mounted: boolean;
-}> = ({ code, language, mounted }) => {
+}> = memo(({ code, language }) => {
   const [copied, setCopied] = useState(false);
+
+  const highlightedHtml = useMemo(
+    () => highlightToHtml(code, language),
+    [code, language]
+  );
 
   const handleCopy = async () => {
     try {
@@ -65,7 +67,11 @@ export const CodeBlock: React.FC<{
     <div className="relative my-6">
       <pre className="overflow-x-auto rounded-xl border border-border bg-zinc-950 p-4 text-[13.5px] leading-relaxed font-mono text-zinc-100">
         <code className={`language-${language}`}>
-          {mounted ? highlightCode(code, language) : code}
+          {highlightedHtml ? (
+            <span dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+          ) : (
+            code
+          )}
         </code>
       </pre>
       <button
@@ -79,4 +85,6 @@ export const CodeBlock: React.FC<{
       </button>
     </div>
   );
-};
+});
+
+CodeBlock.displayName = "CodeBlock";

@@ -7,13 +7,19 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { FluidRippleCanvas } from "@/components/reactbits/FluidRippleCanvas";
 import { KonamiMatrixEgg } from "@/components/reactbits/KonamiMatrixEgg";
-import { RoutePrefetcher } from "@/components/ui/RoutePrefetcher";
+import { RoutePrefetcher, BlogPrefetchTarget } from "@/components/ui/RoutePrefetcher";
 import { BlogTransitionProvider } from "@/components/blog/BlogTransitionContext";
 import { RadioProvider } from "@/components/radio/RadioContext";
 import { FloatingRadioButton } from "@/components/radio/FloatingRadioButton";
 import Navigation from "@/components/ui/Navigation";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  blogTargets = [],
+}: {
+  children: React.ReactNode;
+  blogTargets?: BlogPrefetchTarget[];
+}) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -34,7 +40,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
     >
       <QueryClientProvider client={queryClient}>
-        <RoutePrefetcher />
+        <RoutePrefetcher blogTargets={blogTargets} />
         <FluidRippleCanvas />
         <KonamiMatrixEgg />
         <RadioProvider>

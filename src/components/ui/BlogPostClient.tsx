@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Calendar, Clock, Share2, ArrowLeft, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Footer } from "@/components/sections/Footer";
-import { SkeletonImage } from "@/components/ui/SkeletonImage";
+import { SkeletonImage, preloadImage } from "@/components/ui/SkeletonImage";
 import { MarkdownRenderer } from "@/components/blog/MarkdownRenderer";
 import { useBlogTransition } from "@/components/blog/BlogTransitionContext";
 import { BlogPost } from "@/lib/blogs";
@@ -17,14 +18,20 @@ interface BlogPostClientProps {
 }
 
 export default function BlogPostClient({ post, allPosts }: BlogPostClientProps) {
-  const [mounted, setMounted] = useState(false);
   const heroCoverRef = useRef<HTMLDivElement>(null);
   const transitionCtx = useBlogTransition();
+  const router = useRouter();
   const isTransitioning = transitionCtx?.activeSlug === post.slug;
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    router.prefetch("/blog");
+    allPosts.forEach((p) => {
+      if (p.slug !== post.slug) {
+        router.prefetch(`/blog/${p.slug}`);
+        if (p.image) preloadImage(p.image);
+      }
+    });
+  }, [allPosts, post.slug, router]);
 
   useEffect(() => {
     if (heroCoverRef.current && transitionCtx) {
@@ -76,6 +83,7 @@ export default function BlogPostClient({ post, allPosts }: BlogPostClientProps) 
             <Link
               href="/blog"
               prefetch={true}
+              scroll={false}
               onClick={handleBackToWriting}
               className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground transition-colors"
             >
@@ -142,7 +150,7 @@ export default function BlogPostClient({ post, allPosts }: BlogPostClientProps) 
             </div>
 
             <article className="max-w-none">
-              <MarkdownRenderer content={post.content} mounted={mounted} />
+              <MarkdownRenderer content={post.content} />
             </article>
           </motion.div>
 

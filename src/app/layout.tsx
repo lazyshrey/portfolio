@@ -9,6 +9,7 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { Providers } from "./providers";
+import { getBlogPosts } from "@/lib/blogs-server";
 
 export const metadata: Metadata = {
   title: "Shrey Jaiswal | Software Developer & AI Systems Engineer",
@@ -77,6 +78,11 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const blogTargets = getBlogPosts().map((post) => ({
+    href: `/blog/${post.slug}`,
+    image: post.image || undefined,
+  }));
+
   return (
     <html
       lang="en"
@@ -119,7 +125,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <Providers blogTargets={blogTargets}>{children}</Providers>
       </body>
     </html>
   );
