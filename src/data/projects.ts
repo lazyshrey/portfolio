@@ -11,20 +11,35 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    title: "MeshPilot",
+    description:
+      "My flagship masterpiece—engineered over 6 months from the ground up into a commercial product with real paying users. MeshPilot (powered by MeshConsole & MeshUtility) orchestrates a live mesh of AI coding agents like Claude Code, Codex, and Gemini CLI over a single project with persistent local terminals, a Studio canvas, Mesh HQ's live 3D office, Device Studio, shared memory, and a task board while keeping code strictly on your machine.",
+    features: [
+      "Flagship product built across 6 months of deep systems iteration to reach active paying users",
+      "Orchestrates 30+ AI coding agents side-by-side over persistent local terminals and a durable project bus",
+      "The Studio infinite workspace linking terminals, editors, git, browser, shared memory, and a task board",
+      "Includes Mesh HQ live 3D office, Device Studio for mobile apps, and local-first MCP workflows",
+    ],
+    tech: ["Next.js", "TypeScript", "MCP", "Multi-Agent", "3D Office", "Clerk"],
+    demo: "https://meshpilot.in",
+    logo: "/logos/meshpilot.png",
+    stats: "Flagship · 6 Months · Paying Users",
+  },
+  {
     title: "Melofy",
     description:
-      "A zero-latency, high-performance music streaming platform and Spotify competitor. Engineered as a Turborepo-managed monorepo with custom NodeLink audio servers for lossless streaming, combined with a Next.js interface and Socket.IO social listening.",
+      "Not just another frontend music wrapper—Melofy is an end-to-end streaming infrastructure engineered to intercept, extract, and relay raw audio streams directly from YouTube's media CDN without video overhead or datacenter bans. Powered by custom self-hosted NodeLink v3 servers on residential infrastructure, Redis rate-limit caching, Next.js, and Socket.IO.",
     features: [
-      "Lossless, zero-latency audio streaming via custom NodeLink integration",
-      "Turborepo monorepo partitioning (apps/web & apps/api) for fast builds",
-      "Real-time 'Listen Along' social audio sync using Socket.IO sessions",
-      "Zustand global client state combined with Firebase Auth & Discord integrations",
+      "Direct YouTube audio CDN extraction & relaying via custom NodeLink v3 servers—zero YouTube iframe embeds",
+      "Residential home-lab routing + Redis caching to bypass datacenter IP blocks and Spotify API rate limits",
+      "Turborepo monorepo spanning Next.js web, Tauri v2 desktop, and Capacitor mobile clients with synced lyrics",
+      "Millisecond-accurate 'Listen Along' social rooms powered by Socket.IO RTT drift correction and Zustand",
     ],
-    tech: ["Next.js", "NodeLink", "Socket.io", "Express", "Turborepo", "Firebase"],
+    tech: ["Next.js", "NodeLink v3", "YouTube CDN", "Redis", "Socket.io", "Tauri v2"],
     github: "https://github.com/lazyshrey/melofy",
     demo: "https://melofy.lazyshrey.in",
     logo: "/logos/melofy.png",
-    stats: "NodeLink Powered",
+    stats: "Audio CDN Engine",
   },
   {
     title: "Meowuwu",
@@ -57,5 +72,20 @@ export const projects: Project[] = [
     demo: "https://chroma.lazyshrey.in",
     logo: "/logos/chroma.png",
     stats: "Expo Powered",
+  },
+  {
+    title: "Hollow Knight Android",
+    description:
+      "Standalone Android APK port of Hollow Knight built by translating managed Unity C# assemblies to WebAssembly and pairing them with a custom native Android harness for zero-copy APK asset streaming, thermal GPU management, and multi-touch gameplay at a locked 60 FPS.",
+    features: [
+      "Zero-copy LocalAssetWebViewClient streaming .wasm and .data directly from APK assets via AssetManager.open() with zero HTTP socket lag",
+      "720p resolution governor and DPR-decoupled WebGL canvas reducing GPU pixel fill-rate load by 55%+ for sustained 60 FPS",
+      "Dynamic floating left-zone virtual joystick, multi-touch hold mechanics, and edge-to-edge notch cutout immersive mode",
+      "Cleaned desktop Steam/DirectX bindings and mapped WASM host boundaries using REA reverse-engineering tooling",
+    ],
+    tech: ["Android APK", "WebAssembly", "Java", "C++", "WebGL", "REA"],
+    github: "https://github.com/lazyshrey/hollow-apk",
+    logo: "/logos/hollow-apk.png",
+    stats: "Android APK · 60 FPS",
   },
 ];
