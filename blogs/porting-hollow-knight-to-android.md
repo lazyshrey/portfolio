@@ -21,8 +21,6 @@ Before we dive into the weeds, here are the links:
 > **Why Mega instead of GitHub releases?**  
 > GitHub has a strict 100MB file limit and does not play nice with large precompiled game packages. To keep things simple and avoid broken downloads, the 1.1GB standalone package lives on Mega, while all the source code, wrappers, and patch tools are on GitHub.
 
-![Hollow Knight Android Banner](/blogs/hollowknight-apk banner.jpg)
-
 ---
 
 ## The Trap: Why You Can't Just "Rebuild It in Unity"

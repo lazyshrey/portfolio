@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import Navigation from "@/components/ui/Navigation";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Footer } from "@/components/sections/Footer";
 import { BlogPost } from "@/lib/blogs";
 import { BlurText } from "@/components/reactbits/BlurText";
@@ -13,6 +13,25 @@ interface BlogIndexClientProps {
 
 export default function BlogIndexClient({ posts }: BlogIndexClientProps) {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const router = useRouter();
+
+  // Warm individual blog post routes in the background so image morph transitions start instantly
+  useEffect(() => {
+    const timers: number[] = [];
+    posts.forEach((post, index) => {
+      const href = `/blog/${post.slug}`;
+      const id = window.setTimeout(() => {
+        router.prefetch(href);
+        if (process.env.NODE_ENV === "development") {
+          fetch(href, { method: "GET", credentials: "same-origin" }).catch(
+            () => {}
+          );
+        }
+      }, index * 160);
+      timers.push(id);
+    });
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [posts, router]);
 
   const allTags = Array.from(new Set(posts.flatMap((post) => post.tags))).sort();
   const filteredPosts = selectedTag
@@ -24,8 +43,6 @@ export default function BlogIndexClient({ posts }: BlogIndexClientProps) {
 
   return (
     <div className="min-h-screen relative">
-      <Navigation />
-
       <main className="relative z-10 pt-32 pb-8 px-5">
         <div className="max-w-[740px] mx-auto">
           <div className="mb-8">
