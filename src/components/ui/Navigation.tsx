@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeRippleToggle } from "@/components/reactbits/ThemeRippleToggle";
 import { useRadio } from "@/components/radio/RadioContext";
+import { clearBlogScrollRestore } from "@/lib/blogScrollState";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -128,6 +129,7 @@ const Navigation = () => {
                   prefetch={true}
                   onClick={() => {
                     if (item.href === "/") setHomeMode("hero");
+                    if (item.href === "/blog") clearBlogScrollRestore();
                   }}
                   className={`relative z-10 px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 rounded-full ${
                     active
@@ -188,6 +190,7 @@ const Navigation = () => {
                       onClick={() => {
                         setIsOpen(false);
                         if (item.href === "/") setHomeMode("hero");
+                        if (item.href === "/blog") clearBlogScrollRestore();
                       }}
                       className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                         active

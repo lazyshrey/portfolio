@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { hasPendingBlogRestore } from "@/lib/blogScrollState";
 
 interface RectBox {
   left: number;
@@ -79,13 +80,17 @@ export const BlogTransitionProvider: React.FC<{
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       if (!element || !src || prefersReducedMotion) {
-        router.push(href);
+        router.push(href, {
+          scroll: !(href === "/blog" && hasPendingBlogRestore()),
+        });
         return;
       }
 
       const rect = element.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) {
-        router.push(href);
+        router.push(href, {
+          scroll: !(href === "/blog" && hasPendingBlogRestore()),
+        });
         return;
       }
 
@@ -113,7 +118,9 @@ export const BlogTransitionProvider: React.FC<{
         clearTransition();
       }, 2500);
 
-      router.push(href);
+      router.push(href, {
+        scroll: !(href === "/blog" && hasPendingBlogRestore()),
+      });
     },
     [router, clearTransition]
   );

@@ -2,11 +2,13 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { BlogPost } from "@/lib/blogs";
 import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
-import { SkeletonImage } from "@/components/ui/SkeletonImage";
+import { SkeletonImage, preloadImage } from "@/components/ui/SkeletonImage";
 import { useBlogTransition } from "@/components/blog/BlogTransitionContext";
+import { saveBlogScrollState } from "@/lib/blogScrollState";
 
 interface BlogCardProps {
   post: BlogPost;
@@ -14,9 +16,14 @@ interface BlogCardProps {
   onSelectTag: (tag: string) => void;
 }
 
-export const BlogCard: React.FC<BlogCardProps> = ({ post, onSelectTag }) => {
+export const BlogCard: React.FC<BlogCardProps> = ({
+  post,
+  selectedTag,
+  onSelectTag,
+}) => {
   const coverRef = useRef<HTMLDivElement>(null);
   const transitionCtx = useBlogTransition();
+  const router = useRouter();
   const href = `/blog/${post.slug}`;
   const isTransitioning = transitionCtx?.activeSlug === post.slug;
 
@@ -26,7 +33,14 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, onSelectTag }) => {
     }
   }, [post.slug, transitionCtx]);
 
+  const warmArticle = () => {
+    router.prefetch(href);
+    if (post.image) preloadImage(post.image);
+  };
+
   const handleOpenPost = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    saveBlogScrollState(window.scrollY, selectedTag, true);
+
     if (
       e.metaKey ||
       e.ctrlKey ||
@@ -50,7 +64,10 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, onSelectTag }) => {
   };
 
   return (
-    <SpotlightCard className="group rounded-2xl border border-border p-5 sm:p-6 transition-colors duration-200 hover:border-foreground/30">
+    <SpotlightCard
+      onPointerEnter={warmArticle}
+      className="group rounded-2xl border border-border p-5 sm:p-6 transition-colors duration-200 hover:border-foreground/30"
+    >
       <div className="relative z-10">
         {post.image && (
           <Link
@@ -70,7 +87,8 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, onSelectTag }) => {
                 alt={post.title}
                 wrapperClassName="relative aspect-[2/1] w-full"
                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-[1.02] transition-all duration-500"
-                loading="lazy"
+                loading="eager"
+                decoding="async"
               />
             </div>
           </Link>

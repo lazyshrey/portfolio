@@ -1,11 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Footer } from "@/components/sections/Footer";
 import { BlogPost } from "@/lib/blogs";
 import { BlurText } from "@/components/reactbits/BlurText";
 import { BlogCard } from "@/components/blog/BlogCard";
+import { preloadImage } from "@/components/ui/SkeletonImage";
+import {
+  getSavedBlogScrollState,
+  updateBlogScrollPosition,
+} from "@/lib/blogScrollState";
 
 interface BlogIndexClientProps {
   posts: BlogPost[];
@@ -13,24 +18,81 @@ interface BlogIndexClientProps {
 
 export default function BlogIndexClient({ posts }: BlogIndexClientProps) {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const selectedTagRef = useRef<string | null>(null);
   const router = useRouter();
 
-  // Warm individual blog post routes in the background so image morph transitions start instantly
   useEffect(() => {
-    const timers: number[] = [];
-    posts.forEach((post, index) => {
-      const href = `/blog/${post.slug}`;
-      const id = window.setTimeout(() => {
-        router.prefetch(href);
-        if (process.env.NODE_ENV === "development") {
-          fetch(href, { method: "GET", credentials: "same-origin" }).catch(
-            () => {}
-          );
+    selectedTagRef.current = selectedTag;
+    updateBlogScrollPosition(window.scrollY, selectedTag);
+  }, [selectedTag]);
+
+  // Restore saved tag filter + scroll offset when returning from an article or via browser Back
+  useLayoutEffect(() => {
+    const saved = getSavedBlogScrollState();
+    if (!saved?.shouldRestore) return;
+
+    if (saved.selectedTag) {
+      setSelectedTag(saved.selectedTag);
+    }
+
+    const applyScroll = () => {
+      window.scrollTo(0, saved.scrollY);
+      const lenis = (
+        window as unknown as {
+          lenisInstance?: {
+            scrollTo: (
+              target: number,
+              opts?: { immediate?: boolean; force?: boolean }
+            ) => void;
+            resize: () => void;
+          } | null;
         }
-      }, index * 160);
-      timers.push(id);
+      ).lenisInstance;
+      if (lenis) {
+        lenis.resize();
+        lenis.scrollTo(saved.scrollY, { immediate: true, force: true });
+      }
+    };
+
+    applyScroll();
+    const rafId = requestAnimationFrame(applyScroll);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  // Track scroll position passively so browser Back/Forward restores the exact scroll depth
+  useEffect(() => {
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        updateBlogScrollPosition(window.scrollY, selectedTagRef.current);
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  // Immediately preload all blog routes and cover images concurrently on mount
+  useEffect(() => {
+    const controller = new AbortController();
+    posts.forEach((post) => {
+      const href = `/blog/${post.slug}`;
+      router.prefetch(href);
+      if (post.image) preloadImage(post.image);
+      if (process.env.NODE_ENV === "development") {
+        fetch(href, {
+          method: "GET",
+          credentials: "same-origin",
+          signal: controller.signal,
+        }).catch(() => {});
+      }
     });
-    return () => timers.forEach((t) => window.clearTimeout(t));
+    return () => controller.abort();
   }, [posts, router]);
 
   const allTags = Array.from(new Set(posts.flatMap((post) => post.tags))).sort();
@@ -47,7 +109,7 @@ export default function BlogIndexClient({ posts }: BlogIndexClientProps) {
         <div className="max-w-[740px] mx-auto">
           <div className="mb-8">
             <h1 className="font-editorial italic text-4xl sm:text-5xl tracking-tight text-foreground mb-3">
-              <BlurText text="Writing" delay={0.04} />
+              <BlurText text="Writing" delay={0.02} />
             </h1>
             <p className="text-[15.5px] leading-[1.7] text-foreground-secondary max-w-[58ch]">
               Technical write-ups, systems architecture notes, and experiments in
