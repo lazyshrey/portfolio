@@ -85,11 +85,11 @@ export const Connect: React.FC = () => {
         setEmail('');
         setMessage('');
       } else {
-        throw new Error(result.error || 'Failed to transmit message.');
+        toast.error(result.error || 'Failed to transmit message.');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      toast.error('Failed to send message. Please try again later.');
+      toast.error(error?.message || 'Failed to send message. Please try again later.');
     } finally {
       setIsSubmitting(false);
     }
