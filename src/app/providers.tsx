@@ -3,12 +3,15 @@
 import React, { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { FluidRippleCanvas } from "@/components/reactbits/FluidRippleCanvas";
-import { LiquidGlassProvider } from "@/components/reactbits/LiquidGlassContext";
+import { KonamiMatrixEgg } from "@/components/reactbits/KonamiMatrixEgg";
+import { RoutePrefetcher } from "@/components/ui/RoutePrefetcher";
+import { BlogTransitionProvider } from "@/components/blog/BlogTransitionContext";
+import { RadioProvider } from "@/components/radio/RadioContext";
+import { FloatingRadioButton } from "@/components/radio/FloatingRadioButton";
+import Navigation from "@/components/ui/Navigation";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -31,16 +34,19 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
     >
       <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <LiquidGlassProvider>
-            <FluidRippleCanvas />
-            <SmoothScroll>
-              <Toaster />
+        <RoutePrefetcher />
+        <FluidRippleCanvas />
+        <KonamiMatrixEgg />
+        <RadioProvider>
+          <Navigation />
+          <FloatingRadioButton />
+          <SmoothScroll>
+            <BlogTransitionProvider>
               <Sonner />
               {children}
-            </SmoothScroll>
-          </LiquidGlassProvider>
-        </TooltipProvider>
+            </BlogTransitionProvider>
+          </SmoothScroll>
+        </RadioProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );
