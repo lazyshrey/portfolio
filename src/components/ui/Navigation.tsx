@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeRippleToggle } from "@/components/reactbits/ThemeRippleToggle";
-import { useLiquidGlassContext } from "@/components/reactbits/LiquidGlassContext";
+import { useRadio } from "@/components/radio/RadioContext";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -16,65 +16,19 @@ const navItems = [
   { label: "Blog", href: "/blog" },
 ];
 
-/**
- * Generates a smooth pill-edge optical bevel displacement map (R=dx, G=dy)
- * for Chromium's hardware-accelerated `backdrop-filter: url(#liquid-glass-nav)`.
- */
-function createPillBevelMapDataUrl(w = 256, h = 64): string {
-  if (typeof document === "undefined") return "";
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return "";
-
-  const img = ctx.createImageData(w, h);
-  const data = img.data;
-  const halfW = w * 0.5;
-  const halfH = h * 0.5;
-  const r = halfH;
-  const bevel = 14;
-
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const px = x - halfW;
-      const py = y - halfH;
-      const qx = Math.abs(px) - (halfW - r);
-      const qy = Math.abs(py) - (halfH - r);
-      const sdf =
-        Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) +
-        Math.min(Math.max(qx, qy), 0) -
-        r;
-      const distIn = Math.max(-sdf, 0);
-
-      let dx = 0;
-      let dy = 0;
-      if (distIn < bevel) {
-        const t = 1 - distIn / bevel;
-        const mag = Math.pow(t, 1.5);
-        const len = Math.hypot(px, py) || 1;
-        dx = (px / len) * mag;
-        dy = (py / len) * mag;
-      }
-
-      const idx = (y * w + x) * 4;
-      data[idx] = Math.round(128 + dx * 127);
-      data[idx + 1] = Math.round(128 + dy * 127);
-      data[idx + 2] = 128;
-      data[idx + 3] = 255;
-    }
-  }
-
-  ctx.putImageData(img, 0, 0);
-  return canvas.toDataURL("image/png");
-}
-
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const glassCtx = useLiquidGlassContext();
-  const [bevelMapUrl, setBevelMapUrl] = useState("");
+  const { setHomeMode } = useRadio();
+
+  const listRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [pill, setPill] = useState<{ left: number; width: number; visible: boolean }>({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 16);
@@ -82,35 +36,35 @@ const Navigation = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const svgRefraction = Boolean(glassCtx?.support.svgBackdropRefraction);
-  const hwAccel = Boolean(glassCtx?.support.hardwareAccelerated);
-
-  useEffect(() => {
-    if (svgRefraction && !bevelMapUrl) {
-      setBevelMapUrl(createPillBevelMapDataUrl());
-    }
-  }, [svgRefraction, bevelMapUrl]);
-
-  const navStyle = useMemo<React.CSSProperties>(() => {
-    if (svgRefraction && bevelMapUrl) {
-      return {
-        backdropFilter: "url(#liquid-glass-nav-refract) blur(12px) saturate(1.3)",
-        WebkitBackdropFilter: "url(#liquid-glass-nav-refract) blur(12px) saturate(1.3)",
-      };
-    }
-    if (hwAccel) {
-      return {
-        backdropFilter: "blur(18px) saturate(1.35)",
-        WebkitBackdropFilter: "blur(18px) saturate(1.35)",
-      };
-    }
-    return {};
-  }, [svgRefraction, bevelMapUrl, hwAccel]);
-
   const isLinkActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
+  const activeHref = navItems.find((item) => isLinkActive(item.href))?.href ?? null;
   const isConnectActive = pathname.startsWith("/connect");
+
+  // Measure horizontal-only pill coordinates relative to the navbar list container
+  // so page scroll (window.scrollY) can never cause vertical/downside pill movement.
+  useLayoutEffect(() => {
+    const updatePill = () => {
+      if (!activeHref) {
+        setPill((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      const target = itemRefs.current[activeHref];
+      if (!target) return;
+      setPill({
+        left: target.offsetLeft,
+        width: target.offsetWidth,
+        visible: true,
+      });
+    };
+
+    updatePill();
+    window.addEventListener("resize", updatePill, { passive: true });
+    return () => window.removeEventListener("resize", updatePill);
+  }, [activeHref]);
 
   return (
     <header
@@ -120,82 +74,67 @@ const Navigation = () => {
           : ""
       }`}
     >
-      {svgRefraction && bevelMapUrl && (
-        <svg
-          width="0"
-          height="0"
-          aria-hidden="true"
-          className="absolute pointer-events-none"
-        >
-          <defs>
-            <filter
-              id="liquid-glass-nav-refract"
-              x="-5%"
-              y="-5%"
-              width="110%"
-              height="110%"
-              colorInterpolationFilters="sRGB"
-            >
-              <feImage
-                href={bevelMapUrl}
-                preserveAspectRatio="none"
-                result="bevelMap"
-              />
-              <feDisplacementMap
-                in="SourceGraphic"
-                in2="bevelMap"
-                scale="14"
-                xChannelSelector="R"
-                yChannelSelector="G"
-                result="refracted"
-              />
-            </filter>
-          </defs>
-        </svg>
-      )}
-
       <div className="max-w-[740px] mx-auto pointer-events-auto">
         <nav
           aria-label="Primary"
-          style={navStyle}
-          className={`liquid-glass-rim flex items-center justify-between rounded-full border px-4 py-2 transition-all duration-300 ${
-            hwAccel
-              ? "border-foreground/15 bg-background/45 shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.45)]"
-              : "border-border bg-background/90 shadow-sm"
+          className={`flex items-center justify-between rounded-full border px-4 py-2 transition-all duration-300 ${
+            scrolled
+              ? "border-border bg-background/80 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.35)]"
+              : "border-border/70 bg-background/70 backdrop-blur-sm"
           }`}
         >
           <Link
             href="/"
-            onClick={() => setIsOpen(false)}
+            prefetch={true}
+            onClick={() => {
+              setIsOpen(false);
+              setHomeMode("hero");
+            }}
             className="font-editorial italic text-xl tracking-tight text-foreground pl-1.5 hover:opacity-75 transition-opacity"
           >
             shrey
           </Link>
 
-          <div className="hidden md:flex items-center gap-1">
+          <div ref={listRef} className="relative hidden md:flex items-center gap-1">
+            {pill.visible && (
+              <motion.span
+                aria-hidden="true"
+                initial={false}
+                animate={{
+                  x: pill.left,
+                  width: pill.width,
+                  opacity: 1,
+                }}
+                transition={{
+                  type: "spring",
+                  stiffness: 440,
+                  damping: 34,
+                  mass: 0.7,
+                }}
+                style={{ willChange: "transform, width" }}
+                className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-surface border border-border"
+              />
+            )}
+
             {navItems.map((item) => {
               const active = isLinkActive(item.href);
               return (
                 <Link
                   key={item.href}
+                  ref={(el) => {
+                    itemRefs.current[item.href] = el;
+                  }}
                   href={item.href}
-                  className={`relative px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 rounded-full ${
+                  prefetch={true}
+                  onClick={() => {
+                    if (item.href === "/") setHomeMode("hero");
+                  }}
+                  className={`relative z-10 px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 rounded-full ${
                     active
                       ? "text-foreground"
                       : "text-foreground-secondary hover:text-foreground"
                   }`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 34,
-                      }}
-                      className="absolute inset-0 rounded-full bg-surface/80 border border-border -z-10"
-                    />
-                  )}
                   {item.label}
                 </Link>
               );
@@ -205,6 +144,7 @@ const Navigation = () => {
           <div className="flex items-center gap-2">
             <Link
               href="/connect"
+              prefetch={true}
               onClick={() => setIsOpen(false)}
               className={`hidden md:inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-200 active:scale-[0.98] ${
                 isConnectActive
@@ -244,7 +184,11 @@ const Navigation = () => {
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={() => setIsOpen(false)}
+                      prefetch={true}
+                      onClick={() => {
+                        setIsOpen(false);
+                        if (item.href === "/") setHomeMode("hero");
+                      }}
                       className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                         active
                           ? "bg-surface text-foreground border border-border"
@@ -257,6 +201,7 @@ const Navigation = () => {
                 })}
                 <Link
                   href="/connect"
+                  prefetch={true}
                   onClick={() => setIsOpen(false)}
                   className="mt-1 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-primary text-primary-foreground text-center hover:opacity-90 transition-opacity"
                 >
