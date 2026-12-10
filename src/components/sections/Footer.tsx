@@ -1,49 +1,50 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Github, Linkedin, Mail, ArrowUp, Sparkles } from 'lucide-react';
-import { SiDiscord, SiBuymeacoffee, SiX } from 'react-icons/si';
-import Link from 'next/link';
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { ArrowUp, Github, Linkedin } from "lucide-react";
+import { SiDiscord, SiX } from "react-icons/si";
 
 export const Footer: React.FC = () => {
   const year = new Date().getFullYear();
 
-  const scrollToTop = (e?: React.MouseEvent) => {
-    e?.preventDefault();
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollToTop = () => {
+    const lenis = (window as unknown as { lenisInstance?: { scrollTo: (t: number) => void } }).lenisInstance;
+    if (lenis) {
+      lenis.scrollTo(0);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   return (
-    <footer className='w-full py-12 relative overflow-hidden bg-background border-t border-foreground/10'>
-      <div className='max-w-7xl mx-auto px-6 relative z-10'>
-        {/* Top Section: Links & Branding */}
-        <div className='flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-foreground/10 mb-8'>
-          <div
-            className='inline-flex items-center gap-2'
-            aria-hidden
-          >
-            <span className='text-sm font-bold uppercase tracking-widest text-foreground'>Engineered by</span>
+    <footer className="py-12 px-5 mt-8">
+      <div className="max-w-[680px] mx-auto border-t border-border pt-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div className="flex items-center gap-2 text-xs text-foreground-secondary">
+            <span>Engineered by</span>
             <button
+              type="button"
               onClick={scrollToTop}
-              className='font-black text-foreground hover:bg-foreground hover:text-background px-2 transition-colors'
+              className="font-editorial italic text-base text-foreground hover:opacity-75 transition-opacity"
             >
-              SHREY JAISWAL
+              Shrey Jaiswal
             </button>
           </div>
 
-          <div className='flex flex-wrap justify-center gap-x-8 gap-y-4'>
+          <div className="flex flex-wrap items-center gap-4 text-xs text-foreground-secondary">
             {[
-              { label: 'Home', href: '/' },
-              { label: 'About', href: '/about' },
-              { label: 'Experience', href: '/experience' },
-              { label: 'Projects', href: '/projects' },
-              { label: 'Blog', href: '/blog' }
+              { label: "Home", href: "/" },
+              { label: "About", href: "/about" },
+              { label: "Experience", href: "/experience" },
+              { label: "Projects", href: "/projects" },
+              { label: "Blog", href: "/blog" },
+              { label: "Connect", href: "/connect" },
             ].map((link) => (
               <Link
-                key={link.label}
+                key={link.href}
                 href={link.href}
-                className='text-sm font-bold uppercase tracking-widest text-foreground-secondary hover:bg-foreground hover:text-background px-2 transition-colors'
+                className="hover:text-foreground transition-colors"
               >
                 {link.label}
               </Link>
@@ -51,49 +52,39 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Section: Copyright & Socials */}
-        <div className='flex flex-col md:flex-row items-center justify-between gap-8'>
-          <div className='text-sm font-bold uppercase tracking-widest text-foreground-secondary'>
-            © {year} ALL RIGHTS RESERVED
-          </div>
+        <div className="flex items-center justify-between gap-4 text-xs text-foreground-secondary">
+          <span className="font-mono">© {year} Shrey Jaiswal</span>
 
-          {/* Right: Social icons + Back-to-top */}
-          <div className='flex items-center gap-4'>
-            {([
-              { icon: Github, href: 'https://github.com/lazyshrey', label: 'GitHub' },
-              { icon: Linkedin, href: 'https://linkedin.com/in/lazyshrey', label: 'LinkedIn' },
-              { icon: SiX, href: 'https://x.com/lazy_shrey', label: 'X (Twitter)' },
-              { icon: SiDiscord, href: 'https://discord.gg/ZVCB8EnRX2', label: 'Discord' },
-            ]).map((social, idx) => (
-              <motion.a
-                key={idx}
+          <div className="flex items-center gap-2">
+            {[
+              { icon: Github, href: "https://github.com/lazyshrey", label: "GitHub" },
+              { icon: Linkedin, href: "https://linkedin.com/in/lazyshrey", label: "LinkedIn" },
+              { icon: SiX, href: "https://x.com/lazy_shrey", label: "X" },
+              { icon: SiDiscord, href: "https://discord.gg/ZVCB8EnRX2", label: "Discord" },
+            ].map((social) => (
+              <a
+                key={social.label}
                 href={social.href}
-                target='_blank'
-                rel='noopener noreferrer'
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label={social.label}
-                whileHover={{ y: -4, x: -4 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                className='inline-flex items-center justify-center w-12 h-12 border-2 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]'
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-foreground-secondary hover:text-foreground hover:border-foreground/40 transition-colors"
               >
-                <social.icon className='h-5 w-5' />
-              </motion.a>
+                <social.icon className="h-3.5 w-3.5" />
+              </a>
             ))}
 
-            <motion.button
+            <button
+              type="button"
               onClick={scrollToTop}
-              aria-label='Back to top'
-              whileHover={{ y: -4, x: -4 }}
-              whileTap={{ scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 400, damping: 15 }}
-              className='ml-4 inline-flex items-center justify-center w-12 h-12 border-2 border-foreground bg-foreground text-background hover:bg-background hover:text-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)] transition-all focus:outline-none'
-              title='Back to top'
+              aria-label="Back to top"
+              title="Back to top"
+              className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-foreground hover:border-foreground/40 transition-colors"
             >
-              <ArrowUp className='h-6 w-6' />
-            </motion.button>
+              <ArrowUp className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
-
       </div>
     </footer>
   );

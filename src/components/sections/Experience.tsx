@@ -1,153 +1,96 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
-import { Calendar, MapPin, Building2, Briefcase } from 'lucide-react';
+"use client";
+
+import React from "react";
+import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
+import { BlurText } from "@/components/reactbits/BlurText";
 
 const experiences = [
   {
     id: 1,
-    role: 'Backend Developer Intern',
-    company: 'Digisec',
-    location: 'Noida, IN',
-    period: 'Nov 2024 - Mar 2025',
-    description: 'Developed and maintained scalable backend systems using Node.js and Express.js, serving thousands of users with high performance and reliability.',
+    role: "Backend Developer Intern",
+    company: "Digisec",
+    location: "Noida, IN",
+    period: "Nov 2024 - Mar 2025",
+    description:
+      "Developed and maintained scalable backend systems using Node.js and Express.js, serving thousands of users with high performance and reliability.",
     achievements: [
-      'Built RESTful APIs and microservices architecture',
-      'Optimized database queries and improved system performance by 40%',
-      'Implemented security best practices and data protection measures',
-      'Collaborated with cross-functional teams in agile development environment'
-    ]
+      "Built RESTful APIs and microservices architecture",
+      "Optimized database queries and improved system performance by 40%",
+      "Implemented security best practices and data protection measures",
+      "Collaborated with cross-functional teams in an agile development environment",
+    ],
   },
   {
     id: 2,
-    role: 'Full Stack React Developer',
-    company: 'Freelance',
-    location: 'Remote',
-    period: '2023 - Present',
-    description: 'Designing and building premium web applications for various clients. Focusing on highly interactive, brutalist user interfaces.',
+    role: "Full Stack React Developer",
+    company: "Freelance",
+    location: "Remote",
+    period: "2023 - Present",
+    description:
+      "Designing and building web applications for clients, focusing on responsive architecture and smooth, interactive interfaces.",
     achievements: [
-      'Created animated, high-performance web experiences using React and Framer Motion',
-      'Built responsive designs that work flawlessly across all devices',
-      'Integrated complex APIs and third-party services'
-    ]
-  }
+      "Created animated, high-performance web experiences using React and Framer Motion",
+      "Built responsive designs that work cleanly across desktop and mobile devices",
+      "Integrated complex APIs and third-party services",
+    ],
+  },
 ];
 
 export const Experience: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
-  });
-
-  const rawOpacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
-  const opacity = useSpring(rawOpacity, { stiffness: 100, damping: 30, restDelta: 0.001 });
-
   return (
-    <section ref={containerRef} className="py-32 px-4 relative min-h-[120vh] bg-background">
-      <div className="max-w-6xl mx-auto">
-        
-        <div className="flex flex-col lg:flex-row gap-16 relative items-start">
-          
-          {/* Sticky Left Section */}
-          <div className="lg:w-1/3 lg:sticky lg:top-32 z-10">
-            <motion.div style={{ opacity }}>
+    <section className="pt-32 pb-8 px-5">
+      <div className="max-w-[680px] mx-auto">
+        <div className="mb-10">
+          <h1 className="font-editorial italic text-4xl sm:text-5xl tracking-tight text-foreground mb-3">
+            <BlurText text="Experience" delay={0.04} />
+          </h1>
+          <p className="text-[15.5px] leading-[1.7] text-foreground-secondary max-w-[58ch]">
+            Professional roles and engineering work shipping reliable products
+            and backend systems.
+          </p>
+        </div>
 
-              <h2 className="text-4xl sm:text-5xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-black uppercase tracking-tighter text-foreground mb-2">
-                EXPERIENCE
-              </h2>
-              <p className="text-sm md:text-base text-[#a58261] uppercase font-bold tracking-wider mb-6">
-                CAREER TIMELINE / WORK HISTORY / ENGINEERING ROLES
-              </p>
-              
-              <hr className="border-t border-foreground/10 mb-8" />
+        <div className="space-y-5">
+          {experiences.map((exp) => (
+            <SpotlightCard
+              key={exp.id}
+              className="rounded-2xl border border-border p-6 sm:p-7"
+            >
+              <div className="relative z-10">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 mb-4 border-b border-border">
+                  <div>
+                    <h2 className="text-lg font-medium text-foreground">
+                      {exp.role}
+                    </h2>
+                    <p className="text-sm text-foreground-secondary mt-0.5">
+                      {exp.company} — {exp.location}
+                    </p>
+                  </div>
+                  <span className="font-mono text-xs text-foreground-secondary shrink-0">
+                    {exp.period}
+                  </span>
+                </div>
 
-              <p className="text-foreground-secondary text-xl md:text-2xl mb-8 leading-relaxed font-medium">
-                My professional journey and the technical roles I've taken on to build exceptional products.
-              </p>
-            </motion.div>
-          </div>
+                <p className="text-[14.5px] leading-[1.65] text-foreground-secondary mb-5">
+                  {exp.description}
+                </p>
 
-          {/* Scrolling Right Section */}
-          <div className="lg:w-2/3 space-y-16 lg:space-y-40 mt-12 lg:mt-0">
-            {experiences.map((exp, index) => (
-              <ExperienceCard key={exp.id} exp={exp} index={index} />
-            ))}
-          </div>
-
+                <ul className="space-y-2.5">
+                  {exp.achievements.map((item, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-3 text-[13.5px] leading-relaxed text-foreground-secondary"
+                    >
+                      <span className="mt-2 h-1 w-1 rounded-full bg-foreground-secondary shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </SpotlightCard>
+          ))}
         </div>
       </div>
     </section>
-  );
-};
-
-// Extracted Component for individual sticky-scroll cards
-const ExperienceCard = ({ exp, index }: { exp: any, index: number }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ["start 90%", "center center"]
-  });
-
-  const rawScale = useTransform(scrollYProgress, [0, 1], [0.95, 1]);
-  const rawOpacity = useTransform(scrollYProgress, [0, 1], [0.3, 1]);
-  const scale = useSpring(rawScale, { stiffness: 100, damping: 30, restDelta: 0.001 });
-  const opacity = useSpring(rawOpacity, { stiffness: 100, damping: 30, restDelta: 0.001 });
-
-  return (
-    <div ref={cardRef} className="relative z-20">
-      <motion.div
-        style={{ scale, opacity }}
-        className="origin-center"
-      >
-        <motion.div
-          whileHover={{ y: -4, x: -4 }}
-          whileTap={{ scale: 0.98 }}
-          transition={{ type: "spring", stiffness: 400, damping: 15 }}
-          className="relative p-8 md:p-12 border-2 border-foreground bg-background shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,1)] transition-all duration-300"
-        >
-          <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-8 relative z-10">
-            <div className="flex-1">
-              <div className="flex items-center gap-5 mb-8 border-b-2 border-foreground/10 pb-6">
-                <div className="w-16 h-16 border-2 border-foreground bg-foreground text-background flex items-center justify-center shrink-0">
-                  <Building2 className="h-8 w-8" />
-                </div>
-                <div>
-                  <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-foreground mb-1">
-                    {exp.role}
-                  </h3>
-                  <p className="text-lg md:text-xl font-bold text-foreground-secondary uppercase tracking-widest">
-                    {exp.company}
-                  </p>
-                </div>
-              </div>
-              
-              <p className="text-foreground text-lg md:text-xl leading-relaxed font-medium mb-8">
-                {exp.description}
-              </p>
-              
-              <ul className="space-y-4">
-                {exp.achievements.map((item: string, i: number) => (
-                  <li key={i} className="flex items-start gap-4">
-                    <div className="w-3 h-3 bg-foreground mt-2 shrink-0 border-2 border-background shadow-[2px_2px_0px_0px_rgba(0,0,0,0.5)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.5)]" />
-                    <span className="text-foreground-secondary font-medium leading-relaxed text-base md:text-lg">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            
-            <div className="flex flex-col gap-5 mt-8 xl:mt-0 xl:items-end text-sm text-foreground font-bold shrink-0 border-2 border-foreground bg-background p-6">
-              <div className="flex items-center gap-4">
-                <Calendar className="h-6 w-6 text-foreground" />
-                <span className="text-lg uppercase tracking-wider">{exp.period}</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <MapPin className="h-6 w-6 text-foreground" />
-                <span className="text-lg uppercase tracking-wider">{exp.location}</span>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
-    </div>
   );
 };

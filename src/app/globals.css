@@ -2,181 +2,301 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 
-  Monochromatic / Brutalist Portfolio Design System 
-  Focus on stark contrast, sharp borders, and bold typography.
+/*
+  Ultra-Minimal Monochrome Design System
+  Typography inspired by rit3zh.dev (Open Runde + Editorial Italic Serif + Geist Mono)
 */
 
 @layer base {
-  /* Removed native scrollbar color to allow custom webkit scrollbar */
-
   :root {
-    /* Neutral Dark Brutalist Theme */
-    --background: 0 0% 12%; /* Neutral Dark Gray */
-    --background-secondary: 0 0% 16%; /* Slightly lighter gray */
-    
-    --foreground: 0 0% 90%; /* Off-white for less eye strain */
-    --foreground-secondary: 0 0% 65%; /* Mid-light Gray */
+    --background: 0 0% 100%;          /* #ffffff */
+    --surface: 0 0% 96.5%;            /* #f6f6f6 */
+    --foreground: 0 0% 4%;            /* #0a0a0a */
+    --muted: 0 0% 96%;                /* #f5f5f5 */
+    --muted-foreground: 240 2% 43%;   /* #6b6b6e */
 
-    /* Card/Panel Colors */
-    --glass-primary: 0 0% 15%;
-    --glass-secondary: 0 0% 18%;
-    --glass-tertiary: 0 0% 20%;
-    
-    /* Primary Colors (Monochrome Grayscale) */
-    --primary: 0 0% 90%; /* Off-white */
-    --primary-glow: 0 0% 80%; 
-    --primary-foreground: 0 0% 10%; /* Dark Gray */
+    --primary: 0 0% 4%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 70%; 
-    --secondary-glow: 0 0% 60%;
-    --secondary-foreground: 0 0% 10%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 9%;
 
-    --accent: 0 0% 100%; /* Pure White */
-    --accent-glow: 0 0% 90%;
-    --accent-foreground: 0 0% 0%; /* Pure Black */
+    --accent: 0 0% 95%;
+    --accent-foreground: 0 0% 4%;
 
-    --muted: 0 0% 20%;
-    --muted-foreground: 0 0% 60%;
-
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Sharp Borders & Effects */
-    --border-glass: 0 0% 30%; /* Lighter gray for visible borders */
-    --border-glow: 0 0% 50%;
-    --input: 0 0% 20%;
-    --ring: 0 0% 80%;
-
-    --radius: 0rem; /* Hard square corners for brutalist feel */
-
-    /* Gradients removed, replaced with solid/striped utilities in CSS or Tailwind */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary)) 100%);
-    --gradient-secondary: linear-gradient(135deg, hsl(var(--secondary)) 0%, hsl(var(--secondary)) 100%);
-    --gradient-glass: linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--background)) 100%);
-    --gradient-glow: linear-gradient(135deg, hsl(var(--foreground)) 0%, hsl(var(--foreground)) 100%);
-
-    /* Brutalist stark offset shadows (using black for deep shadows on dark gray) */
-    --shadow-glass: 6px 6px 0px 0px hsla(0, 0%, 0%, 1);
-    --shadow-glow: 4px 4px 0px 0px hsla(0, 0%, 0%, 1);
-    --shadow-hover: 8px 8px 0px 0px hsla(0, 0%, 0%, 1);
-
-    /* Animation Timings - Sharp and abrupt */
-    --transition-smooth: all 0.2s cubic-bezier(0, 0, 0.2, 1);
-    --transition-bounce: all 0.3s cubic-bezier(0, 0, 0, 1);
+    --border: 240 6% 90%;             /* #e6e6e8 */
+    --input: 240 6% 90%;
+    --ring: 0 0% 20%;
+    --radius: 0.75rem;
   }
 
   .dark {
-    /* Pure Black Dark Mode */
-    --background: 0 0% 3%;
-    --background-secondary: 0 0% 6%;
-    
-    --foreground: 0 0% 98%;
-    --foreground-secondary: 0 0% 65%;
+    --background: 240 10% 3.5%;       /* #08080a */
+    --surface: 240 8% 7%;             /* #111113 */
+    --foreground: 0 0% 98%;           /* #fafafa */
+    --muted: 240 6% 12%;              /* #1d1d20 */
+    --muted-foreground: 240 4% 62%;   /* #9a9aa0 */
 
-    --glass-primary: 0 0% 5%;
-    --glass-secondary: 0 0% 8%;
-    --glass-tertiary: 0 0% 10%;
-    
-    --primary: 0 0% 98%; 
-    --primary-glow: 0 0% 80%; 
-    --primary-foreground: 0 0% 3%; 
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 4%;
 
-    --secondary: 0 0% 80%;
-    --secondary-glow: 0 0% 70%;
-    --secondary-foreground: 0 0% 3%;
+    --secondary: 240 6% 12%;
+    --secondary-foreground: 0 0% 96%;
 
-    --accent: 0 0% 100%;
-    --accent-glow: 0 0% 90%;
-    --accent-foreground: 0 0% 0%;
+    --accent: 240 6% 14%;
+    --accent-foreground: 0 0% 98%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 60%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border-glass: 0 0% 25%;
-    --input: 0 0% 15%;
-    --ring: 0 0% 100%;
-
-    /* Invert shadow to white/gray */
-    --shadow-glass: 6px 6px 0px 0px hsla(var(--foreground), 0.8);
-    --shadow-glow: 4px 4px 0px 0px hsla(var(--foreground), 0.8);
-    --shadow-hover: 8px 8px 0px 0px hsla(var(--foreground), 0.9);
+    --border: 240 6% 15%;             /* #242429 */
+    --input: 240 6% 15%;
+    --ring: 0 0% 80%;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground;
-    /* Move to a slightly more brutalist/mechanical font stack driven by Next.js Inter font */
-    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  html {
+    font-family: "Open Runde", "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: auto;
   }
 
-  /* Custom scrollbar - Brutalist style */
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Open Runde", "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+
+  /* Minimal thin scrollbar */
   ::-webkit-scrollbar {
-    width: 12px;
+    width: 6px;
+    height: 6px;
   }
 
   ::-webkit-scrollbar-track {
-    background: hsl(var(--background));
-    border-left: 2px solid hsl(var(--foreground));
+    background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--foreground));
-    border: 2px solid hsl(var(--background));
+    background: hsl(var(--foreground) / 0.18);
+    border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--foreground-secondary));
-  }
-
-  /* Structural utility classes */
-  .brutalist-border {
-    border: 2px solid hsl(var(--foreground));
-  }
-
-  /* Lenis Smooth Scroll Configuration */
-  html.lenis, html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-  }
-
-  .lenis.lenis-stopped {
-    overflow: hidden;
-  }
-
-  .lenis.lenis-scrolling iframe {
-    pointer-events: none;
+    background: hsl(var(--foreground) / 0.35);
   }
 }
 
-@keyframes marquee-left {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+/* Signature rit3zh.dev animated hairline prose link */
+.prose-link {
+  position: relative;
+  display: inline-block;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  font-weight: 500;
 }
 
-@keyframes marquee-right {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0); }
+.prose-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.22;
+}
+
+.prose-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.prose-link:hover::after,
+.prose-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Hardware-composited React Bits SpotlightCard & Liquid Glass surfaces */
+.spotlight-card {
+  --spot-x: -999px;
+  --spot-y: -999px;
+  background-color: hsl(var(--background) / 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* When WebGL Liquid Glass renders behind the element, keep DOM background transparent */
+[data-webgl-glass="true"] {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.liquid-glass-rim {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.dark .liquid-glass-rim {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    360px circle at var(--spot-x) var(--spot-y),
+    hsl(var(--foreground) / 0.06),
+    transparent 65%
+  );
+  z-index: 0;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Specular Pill subtle shine (clipped strictly inside the pill) */
+.specular-pill {
+  overflow: hidden;
+}
+
+.specular-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    hsl(var(--foreground) / 0.07) 50%,
+    transparent 75%
+  );
+  opacity: 0;
+  transform: translate3d(-100%, 0, 0);
+  transition: opacity 0.25s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.specular-pill:hover::after {
+  opacity: 1;
+  transform: translate3d(100%, 0, 0);
+}
+
+/* Linear-style GPU-composited skeleton shimmer */
+@keyframes linear-shimmer {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--foreground) / 0.055) 45%,
+    hsl(var(--foreground) / 0.085) 50%,
+    hsl(var(--foreground) / 0.055) 55%,
+    transparent 100%
+  );
+  animation: linear-shimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after {
+    animation: none;
+  }
+}
+
+/* View Transitions API radial ripple for theme toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Hardware-accelerated marquee */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
 }
 
 .animate-marquee-left {
-  animation: marquee-left 30s linear infinite;
+  animation: marquee-left 36s linear infinite;
 }
 
 .animate-marquee-right {
-  animation: marquee-right 35s linear infinite;
+  animation: marquee-right 42s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none;
+  }
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }

@@ -1,31 +1,25 @@
 "use client";
 
-import React from 'react';
-import Navigation from '@/components/ui/Navigation';
-import { About } from '@/components/sections/About';
-import { Education } from '@/components/sections/Education';
-import { Interests } from '@/components/sections/Interests';
-import { Footer } from '@/components/sections/Footer';
+import React from "react";
+import Navigation from "@/components/ui/Navigation";
+import { About } from "@/components/sections/About";
+import { Education } from "@/components/sections/Education";
+import { Interests } from "@/components/sections/Interests";
+import { Footer } from "@/components/sections/Footer";
+
 export default function AboutPage() {
   return (
-    <div className='min-h-screen bg-background relative selection:bg-foreground selection:text-background'>
-      
-      {/* Brutalist Base Background */}
-      <div className='fixed inset-0 -z-40 pointer-events-none bg-background'>
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
-      </div>
-
+    <div className="min-h-screen relative">
       <Navigation />
 
-      <main className="relative z-10 pt-24">
-
-        <section id='about'>
+      <main className="relative z-10">
+        <section id="about">
           <About />
         </section>
-        <section id='education'>
+        <section id="education">
           <Education />
         </section>
-        <section id='interests'>
+        <section id="interests">
           <Interests />
         </section>
         <section id="footer">

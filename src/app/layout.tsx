@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import "@fontsource/open-runde/400.css";
+import "@fontsource/open-runde/500.css";
+import "@fontsource/open-runde/600.css";
+import "@fontsource/open-runde/700.css";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { Providers } from "./providers";
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Shrey Jaiswal | Software Developer & AI Systems Engineer",
@@ -60,7 +61,9 @@ export const metadata: Metadata = {
     title: "Shrey Jaiswal - Software Developer & AI Systems Engineer",
     description:
       "Specializing in cross-platform desktop, mobile, and web applications, local LLMs, and Linux DevOps.",
-    images: ["https://raw.githubusercontent.com/lazyshrey/react-portfolio/refs/heads/main/public/mainpage.png"],
+    images: [
+      "https://raw.githubusercontent.com/lazyshrey/react-portfolio/refs/heads/main/public/mainpage.png",
+    ],
   },
   icons: {
     icon: "/shreylazy.png",
@@ -73,29 +76,34 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} lenis lenis-smooth`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className="lenis lenis-smooth"
+    >
       <head>
-        <meta name="theme-color" content="#d9d9d9" />
+        <meta name="theme-color" content="#ffffff" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Person",
-              "name": "Shrey Jaiswal",
-              "url": "https://lazyshrey.in",
-              "jobTitle": "Software Developer & AI Systems Engineer",
-              "description":
+              name: "Shrey Jaiswal",
+              url: "https://lazyshrey.in",
+              jobTitle: "Software Developer & AI Systems Engineer",
+              description:
                 "Software Developer specializing in cross-platform systems (Tauri, Electron, Expo, Capacitor), local LLM orchestration (Unsloth, Ollama), and custom audio servers (NodeLink).",
-              "image": "https://raw.githubusercontent.com/lazyshrey/react-portfolio/refs/heads/main/public/mainpage.png",
-              "sameAs": [
+              image:
+                "https://raw.githubusercontent.com/lazyshrey/react-portfolio/refs/heads/main/public/mainpage.png",
+              sameAs: [
                 "https://github.com/lazyshrey",
                 "https://linkedin.com/in/shrey-jaiswal",
                 "https://x.com/lazy_shrey",
                 "https://melofy.lazyshrey.in",
                 "https://chroma.lazyshrey.in",
               ],
-              "skills": [
+              skills: [
                 "Software Development",
                 "Cross-Platform Desktop Apps (Tauri, Electron)",
                 "Mobile App Engineering (Expo, Capacitor)",
