@@ -27,22 +27,6 @@ export const projects: Project[] = [
     stats: "NodeLink Powered",
   },
   {
-    title: "Honey AI",
-    description:
-      "An intelligent Hinglish AI companion powered by Groq's LLaMA 3.3. Implements conversational processing, real-time message broadcasting via Socket.IO, Google OAuth 2.0 security, and an AI image generation playground.",
-    features: [
-      "Vernacular Hinglish NLP Engine conversing fluently in hybrid Hindi/English",
-      "AI Image Generation interfacing with diffusion models for instant assets",
-      "Real-time chat syncing and instant fallback messages using custom sockets",
-      "Secure state persistence with Firebase Firestore and Express sessions",
-    ],
-    tech: ["LLaMA 3.3", "Groq AI", "Socket.io", "Google OAuth", "Firebase", "Express"],
-    github: "https://github.com/lazyshrey/aichatbot",
-    demo: "https://honey.lazyshrey.in",
-    logo: "/logos/honey.png",
-    stats: "Groq Speed",
-  },
-  {
     title: "Meowuwu",
     description:
       "A custom 'link-in-bio' SaaS and Linktree alternative for creators. Features modular animated link widgets, full user configuration saving, and a real-time dashboard for link tracking and traffic analytics.",
