@@ -1,8 +1,35 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+
+const LOADED_IMAGE_CACHE = new Set<string>();
+const PRELOADING_IMAGES = new Set<string>();
+
+export function isImageCached(src?: string | Blob): boolean {
+  return typeof src === "string" && LOADED_IMAGE_CACHE.has(src);
+}
+
+export function preloadImage(src?: string): void {
+  if (typeof window === "undefined" || !src) return;
+  if (LOADED_IMAGE_CACHE.has(src) || PRELOADING_IMAGES.has(src)) return;
+
+  PRELOADING_IMAGES.add(src);
+  const img = new window.Image();
+  img.decoding = "async";
+  img.onload = () => {
+    LOADED_IMAGE_CACHE.add(src);
+    PRELOADING_IMAGES.delete(src);
+    if (typeof img.decode === "function") {
+      img.decode().catch(() => {});
+    }
+  };
+  img.onerror = () => {
+    PRELOADING_IMAGES.delete(src);
+  };
+  img.src = src;
+}
 
 interface SkeletonImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   wrapperClassName?: string;
@@ -12,7 +39,7 @@ interface SkeletonImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 
 /**
  * Image wrapper that displays a smooth Linear-style skeleton shimmer until loaded,
- * then fades in cleanly via GPU-composited opacity.
+ * skipping skeleton flash completely when the image is already cached in memory.
  */
 export const SkeletonImage: React.FC<SkeletonImageProps> = ({
   src,
@@ -25,16 +52,22 @@ export const SkeletonImage: React.FC<SkeletonImageProps> = ({
   onError,
   ...props
 }) => {
-  const [loaded, setLoaded] = useState(false);
   const [currentSrc, setCurrentSrc] = useState(src);
+  const [loaded, setLoaded] = useState(() => isImageCached(src));
   const imgRef = useRef<HTMLImageElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setCurrentSrc(src);
+    setLoaded(isImageCached(src));
   }, [src]);
 
-  useEffect(() => {
-    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+  useLayoutEffect(() => {
+    if (
+      typeof currentSrc === "string" &&
+      (LOADED_IMAGE_CACHE.has(currentSrc) ||
+        (imgRef.current?.complete && imgRef.current.naturalWidth > 0))
+    ) {
+      LOADED_IMAGE_CACHE.add(currentSrc);
       setLoaded(true);
     }
   }, [currentSrc]);
@@ -55,6 +88,9 @@ export const SkeletonImage: React.FC<SkeletonImageProps> = ({
         src={currentSrc}
         alt={alt}
         onLoad={(e) => {
+          if (typeof currentSrc === "string") {
+            LOADED_IMAGE_CACHE.add(currentSrc);
+          }
           setLoaded(true);
           onLoad?.(e);
         }}
@@ -67,8 +103,7 @@ export const SkeletonImage: React.FC<SkeletonImageProps> = ({
           onError?.(e);
         }}
         className={cn(
-          "transition-opacity duration-300 ease-out",
-          loaded ? "opacity-100" : "opacity-0",
+          loaded ? "opacity-100" : "opacity-0 transition-opacity duration-200 ease-out",
           className
         )}
         {...props}

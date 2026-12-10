@@ -133,9 +133,7 @@
 .spotlight-card {
   --spot-x: -999px;
   --spot-y: -999px;
-  background-color: hsl(var(--background) / 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background-color: hsl(var(--background) / 0.92);
 }
 
 .spotlight-card::before {

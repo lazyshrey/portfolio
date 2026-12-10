@@ -20,7 +20,7 @@ export const BlurText: React.FC<BlurTextProps> = ({
   delay = 0,
   className = "",
   animateBy = "words",
-  stepDelay = 0.045,
+  stepDelay = 0.025,
 }) => {
   const segments = useMemo(
     () => (animateBy === "words" ? text.split(" ") : text.split("")),
@@ -32,10 +32,10 @@ export const BlurText: React.FC<BlurTextProps> = ({
       {segments.map((segment, index) => (
         <motion.span
           key={`${segment}-${index}`}
-          initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
+          initial={{ opacity: 0, y: 6, filter: "blur(4px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{
-            duration: 0.55,
+            duration: 0.36,
             delay: delay + index * stepDelay,
             ease: [0.22, 1, 0.36, 1],
           }}

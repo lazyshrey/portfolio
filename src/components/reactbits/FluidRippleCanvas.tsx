@@ -99,7 +99,10 @@ export const FluidRippleCanvas: React.FC = () => {
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
 
     let rafId = 0;
+    let startTimerId = 0;
     let isVisible = !document.hidden;
+    let lastRender = 0;
+    const FRAME_INTERVAL = 1000 / 36;
 
     const renderFrame = (now: number) => {
       const elapsed = (now - startTime) * 0.001;
@@ -112,7 +115,10 @@ export const FluidRippleCanvas: React.FC = () => {
     };
 
     const tick = (now: number) => {
-      if (isVisible) renderFrame(now);
+      if (isVisible && now - lastRender >= FRAME_INTERVAL) {
+        lastRender = now;
+        renderFrame(now);
+      }
       if (!prefersReducedMotion) rafId = requestAnimationFrame(tick);
     };
 
@@ -121,10 +127,16 @@ export const FluidRippleCanvas: React.FC = () => {
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
-    if (prefersReducedMotion) renderFrame(performance.now());
-    else rafId = requestAnimationFrame(tick);
+    // Paint frame 0 immediately, then defer continuous animation loop past initial hydration
+    renderFrame(performance.now());
+    if (!prefersReducedMotion) {
+      startTimerId = window.setTimeout(() => {
+        rafId = requestAnimationFrame(tick);
+      }, 120);
+    }
 
     return () => {
+      window.clearTimeout(startTimerId);
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onPointerDown);
