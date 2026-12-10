@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import Navigation from "@/components/ui/Navigation";
 import { SpecularPill } from "@/components/reactbits/SpecularPill";
 
 export default function NotFound() {
   return (
     <div className="min-h-screen relative flex flex-col">
-      <Navigation />
       <main className="relative z-10 flex-1 flex items-center justify-center px-5">
         <div className="max-w-[420px] text-center">
           <p className="font-mono text-xs text-foreground-secondary mb-2">
