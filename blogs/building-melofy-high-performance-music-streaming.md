@@ -130,15 +130,15 @@ We are using a [Turborepo](https://turbo.build/) monorepo to manage this beast. 
 
 ---
 
-## Lossless Streaming via NodeLink
+## Capturing Raw Audio CDNs via NodeLink
 
-Most browser-based audio players sound compressed because they use cheap, default decoders. Melofy uses [NodeLink v3](https://nodelink.js.org/), which is a high-performance audio engine.
+Most browser-based music apps are shallow UI wrappers that rely on clunky YouTube embeds or heavily re-compressed third-party widgets. Melofy is built as a full streaming system engineered to capture, resolve, and relay raw upstream audio streams directly from YouTube's media CDN using [NodeLink v3](https://nodelink.js.org/).
 
-NodeLink pulls high-quality audio chunks and streams them directly to the client's audio context:
+Instead of loading bloated video players, NodeLink negotiates directly with the upstream media servers from my residential home-lab IP, pulls the highest-bitrate audio-only chunks cleanly off YouTube's CDN, and pipes them straight into the client audio pipeline:
 
-- **Lossless Audio**: No quality loss, no extra compression, just pure music vibes.
-- **Zero Latency**: Aggressive pre-buffering makes sure the music starts instantly.
-- **Auto Fallbacks**: If the home network starts crying, it automatically adjusts the stream.
+- **Direct Audio CDN Extraction**: Resolves and streams raw audio feeds directly from YouTube's edge CDN without video payload waste or ad interruptions.
+- **Zero-Latency Pre-Buffering**: Aggressive server-side chunk pipelining guarantees instant track starts across web, desktop, and mobile.
+- **Residential IP Evasion**: Combined with my home closet server, stream extraction looks like organic traffic and sidesteps cloud datacenter IP throttling.
 
 Here is what the dark mode dashboard looks like in action:
 
