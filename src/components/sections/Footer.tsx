@@ -44,6 +44,7 @@ export const Footer: React.FC = () => {
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={true}
                 className="hover:text-foreground transition-colors"
               >
                 {link.label}

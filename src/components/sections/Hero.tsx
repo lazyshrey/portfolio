@@ -2,26 +2,52 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Mail, Linkedin } from "lucide-react";
+import { ArrowUpRight, Mail, Linkedin, Volume2 } from "lucide-react";
 import { SiBuymeacoffee, SiGithub } from "react-icons/si";
-import { BlurText } from "@/components/reactbits/BlurText";
 import { Magnetic } from "@/components/reactbits/Magnetic";
 import { SpecularPill } from "@/components/reactbits/SpecularPill";
 import { SkeletonImage } from "@/components/ui/SkeletonImage";
+import { FueledTagline } from "@/components/sections/FueledTagline";
 
-export const Hero: React.FC = () => {
+export const Hero: React.FC<{ onOpenRadio?: () => void }> = ({
+  onOpenRadio,
+}) => {
+  const enterRadioMode = () => {
+    if (onOpenRadio) {
+      onOpenRadio();
+      return;
+    }
+    const target = document.getElementById("radio");
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
-    <section className="pt-28 pb-16 px-5">
+    <div className="py-12 px-5">
       <div className="max-w-[680px] mx-auto">
         {/* Identity Header Row */}
         <div className="flex items-center gap-3.5 mb-10">
-          <SkeletonImage
-            src="/avatar-duck.jpg"
-            alt="Shrey Jaiswal"
-            wrapperClassName="h-12 w-12 shrink-0 rounded-full border border-border bg-surface"
-            skeletonClassName="rounded-full"
-            className="h-12 w-12 object-cover"
-          />
+          <button
+            type="button"
+            onClick={enterRadioMode}
+            aria-label="Enter radio player mode"
+            title="Open radio player"
+            className="group relative h-12 w-12 shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 cursor-pointer"
+          >
+            <SkeletonImage
+              src="/avatar-duck.jpg"
+              alt="Shrey Jaiswal"
+              wrapperClassName="h-12 w-12 rounded-full border border-border bg-surface transition-transform duration-300 group-hover:scale-[1.03]"
+              skeletonClassName="rounded-full"
+              className="h-12 w-12 object-cover"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 flex items-center justify-center rounded-full bg-background/75 backdrop-blur-sm border border-foreground/20 text-foreground opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100 transition-all duration-200"
+            >
+              <Volume2 className="h-4 w-4" />
+            </span>
+          </button>
           <div>
             <h1 className="font-editorial italic text-2xl sm:text-[26px] leading-tight tracking-tight text-foreground">
               Shrey Jaiswal
@@ -32,34 +58,32 @@ export const Hero: React.FC = () => {
           </div>
         </div>
 
-        {/* Display Statement with React Bits BlurText */}
+        {/* Display Statement */}
         <div className="mb-6">
-          <p className="font-editorial text-4xl sm:text-5xl leading-[1.08] tracking-tight text-foreground">
-            <BlurText text="Fueled by coffee & code." delay={0.05} stepDelay={0.055} />
-          </p>
+          <FueledTagline />
         </div>
 
         {/* Bio Copy */}
         <div className="space-y-4 text-[15.5px] leading-[1.7] text-foreground-secondary max-w-[62ch] mb-8">
           <p>
-            I build cross-platform software applications and systems across{" "}
+            Full-stack developer working across{" "}
             <span className="text-foreground font-medium">
               Tauri, Electron, Expo, Capacitor, and Next.js
-            </span>
-            , focusing on clean architecture and unhurried performance.
+            </span>{" "}
+            to ship desktop apps, mobile clients, and scalable backends.
           </p>
           <p>
-            Lately I&apos;ve been engineering{" "}
-            <Link href="/projects" className="prose-link">
-              applied AI workflows
-            </Link>{" "}
-            with local LLM orchestration (Ollama, Unsloth, Groq) alongside
-            self-hosted Linux infrastructure—detailed in my{" "}
-            <Link href="/blog" className="prose-link">
-              writing
+            Lately I&apos;ve been running local LLMs with Ollama and Unsloth,
+            building low-latency NodeLink audio servers, and sharing my{" "}
+            <Link href="/projects" prefetch={true} className="prose-link">
+              projects
             </Link>{" "}
             and{" "}
-            <Link href="/experience" className="prose-link">
+            <Link href="/blog" prefetch={true} className="prose-link">
+              technical notes
+            </Link>{" "}
+            alongside my{" "}
+            <Link href="/experience" prefetch={true} className="prose-link">
               work history
             </Link>
             .
@@ -82,7 +106,7 @@ export const Hero: React.FC = () => {
             </SpecularPill>
           </Magnetic>
 
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex items-center gap-2 sm:ml-auto">
             {[
               {
                 icon: SiGithub,
@@ -116,6 +140,6 @@ export const Hero: React.FC = () => {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 };
