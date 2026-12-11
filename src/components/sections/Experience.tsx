@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { ArrowUpRight } from "lucide-react";
 import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
 import { BlurText } from "@/components/reactbits/BlurText";
 
@@ -33,6 +34,20 @@ const experiences = [
       "Built responsive designs that work cleanly across desktop and mobile devices",
       "Integrated complex APIs and third-party services",
     ],
+  },
+  {
+    id: 3,
+    role: "Open Source Contributor (MediaWiki & MetaWiki)",
+    company: "Wikimedia Foundation · Road to Wiki Program",
+    location: "Remote",
+    period: "Aug 2025 - Present",
+    description:
+      "Open-source contributor in the Wikimedia Road to Wiki program, contributing upstream patches and documentation across MediaWiki and MetaWiki repositories.",
+    achievements: [],
+    link: {
+      label: "View Gerrit dashboard",
+      href: "https://gerrit.wikimedia.org/r/q/owner:5aprilshrey@gmail.com",
+    },
   },
 ];
 
@@ -71,21 +86,37 @@ export const Experience: React.FC = () => {
                   </span>
                 </div>
 
-                <p className="text-[14.5px] leading-[1.65] text-foreground-secondary mb-5">
+                <p className="text-[14.5px] leading-[1.65] text-foreground-secondary">
                   {exp.description}
                 </p>
 
-                <ul className="space-y-2.5">
-                  {exp.achievements.map((item, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-3 text-[13.5px] leading-relaxed text-foreground-secondary"
+                {exp.achievements.length > 0 && (
+                  <ul className="space-y-2.5 mt-5">
+                    {exp.achievements.map((item, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-3 text-[13.5px] leading-relaxed text-foreground-secondary"
+                      >
+                        <span className="mt-2 h-1 w-1 rounded-full bg-foreground-secondary shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {"link" in exp && exp.link && (
+                  <div className="pt-4 mt-5 border-t border-border">
+                    <a
+                      href={exp.link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground transition-colors"
                     >
-                      <span className="mt-2 h-1 w-1 rounded-full bg-foreground-secondary shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                      <span>{exp.link.label}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                )}
               </div>
             </SpotlightCard>
           ))}
