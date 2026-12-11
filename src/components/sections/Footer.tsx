@@ -54,7 +54,9 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between gap-4 text-xs text-foreground-secondary">
-          <span className="font-mono">© {year} Shrey Jaiswal</span>
+          <span className="font-mono">
+            © {year} Shrey Jaiswal · Prayagraj, IN
+          </span>
 
           <div className="flex items-center gap-2">
             {[

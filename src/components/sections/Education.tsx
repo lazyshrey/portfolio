@@ -22,7 +22,7 @@ const educationData: EducationItem[] = [
   },
   {
     degree: "Bachelor of Computer Applications",
-    institution: "United University",
+    institution: "United University, Prayagraj",
     period: "2023 - 2026",
     status: "Completed",
     description:

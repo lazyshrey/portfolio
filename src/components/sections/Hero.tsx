@@ -66,7 +66,11 @@ export const Hero: React.FC<{ onOpenRadio?: () => void }> = ({
         {/* Bio Copy */}
         <div className="space-y-4 text-[15.5px] leading-[1.7] text-foreground-secondary max-w-[62ch] mb-8">
           <p>
-            Full-stack developer working across{" "}
+            Based in{" "}
+            <span className="text-foreground font-medium">
+              Prayagraj, India
+            </span>{" "}
+            — full-stack developer working across{" "}
             <span className="text-foreground font-medium">
               Tauri, Electron, Expo, Capacitor, and Next.js
             </span>{" "}

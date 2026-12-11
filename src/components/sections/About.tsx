@@ -33,6 +33,10 @@ export const About: React.FC = () => {
                 <span className="text-foreground font-medium">
                   Shrey Jaiswal
                 </span>
+                , a software developer based in{" "}
+                <span className="text-foreground font-medium">
+                  Prayagraj, India
+                </span>
                 . I spend my time engineering cross-platform software systems
                 across desktop, mobile, and web leveraging{" "}
                 <span className="text-foreground font-medium">
