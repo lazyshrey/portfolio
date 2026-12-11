@@ -22,9 +22,13 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   return {
     title: `${post.title} | Shrey Jaiswal`,
     description: post.description,
+    alternates: {
+      canonical: `https://lazyshrey.in/blog/${post.slug}`,
+    },
     openGraph: {
       title: post.title,
       description: post.description,
+      url: `https://lazyshrey.in/blog/${post.slug}`,
       type: 'article',
       publishedTime: post.publishedAt,
       images: post.image ? [{ url: post.image }] : [],
